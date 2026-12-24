@@ -1,0 +1,22 @@
+## Interface: 50400
+## Title: Tidy Plates: |cff89F559Threat Plates|r
+## Notes: Threat reactive nameplates with a Tank / DPS / Healer role and a "who is the mob attacking" line. Based on Threat Plates by |cff3079ffSuicidal Katt|r.
+## Author: Suicidal Katt (Kader Backport, Grimfall and Stormgarde edition by Lidless)
+## RequiredDeps: TidyPlates, TidyPlatesWidgets
+## SavedVariables: ThreatPlatesDB
+## Version: 5.4.8-1.6
+## OptionalDeps: Ace3, LibSharedMedia-3.0
+## X-Website: https://github.com/Lidless-Stormgarde/TidyPlates_ThreatPlates-5.4.8
+
+Libs\embeds.xml
+Locales\locales.xml
+Compat.lua
+Core.lua
+commands.lua
+Functions.lua
+Widgets.xml
+options.lua
+MinimapButton.lua
+ThreatPoller.lua
+Extras.lua
+Styles.xml

@@ -1,0 +1,7 @@
+*.tga binary
+*.blp binary
+*.ttf binary
+*.lua -text
+*.xml -text
+*.toc -text
+*.log -text
