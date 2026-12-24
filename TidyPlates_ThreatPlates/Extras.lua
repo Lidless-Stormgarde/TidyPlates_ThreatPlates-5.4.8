@@ -382,6 +382,7 @@ end
 -- Dizzywig at Ratchet.": the part after " from ", cut before " for / to / at / in ..." (so the
 -- quest giver is never matched), split into words.
 local sourceWords = {}   -- quest title -> {word = true} (nil: no "from" part)
+local objectiveTexts = {} -- quest title -> its objective text in lower case
 local sourceChecked = {} -- quest title -> true when its text was read
 local guessMatch = {}    -- the same for guesses by the item name (cache, cleared on rebuild)
 local textMatch = {}     -- lower case mob name -> objective or false (cache, cleared on rebuild)
@@ -455,6 +456,33 @@ local function ReadQuestSource(index, title)
 		SelectQuestLogEntry(previous)
 	end
 	sourceWords[title] = SourcePart(objectiveText)
+	objectiveTexts[title] = objectiveText and string.lower(objectiveText) or nil
+end
+
+-- "Adjust the attitudes of 8 Defiant Trolls": the objective is called "Attitudes Adjusted", but the
+-- text names the mob right after the number that is needed. Only the whole name counts.
+local function CountedInText(mob, obj)
+	local text = objectiveTexts[obj.quest]
+	if not text or (obj.max or 0) < 1 or #mob < MIN_MATCH_LEN then
+		return false
+	end
+	local forms = {mob, mob .. "s", mob .. "es"}
+	if string.sub(mob, -1) == "y" then
+		forms[#forms + 1] = string.sub(mob, 1, -2) .. "ies"
+	elseif string.sub(mob, -3) == "man" then
+		forms[#forms + 1] = string.sub(mob, 1, -4) .. "men"
+	elseif string.sub(mob, -1) == "f" then
+		forms[#forms + 1] = string.sub(mob, 1, -2) .. "ves"
+	end
+	for _, form in ipairs(forms) do
+		local phrase = " " .. obj.max .. " " .. form
+		local at = string.find(" " .. text, phrase, 1, true)
+		-- the unchanged name must close the phrase: "8 Defiant Trolls" does not mean a mob called "Defiant"
+		if at and not string.find(string.sub(" " .. text, at + #phrase, at + #phrase), form == mob and "[%w'%s]" or "[%w']") then
+			return true
+		end
+	end
+	return false
 end
 
 local function RebuildQuests()
@@ -469,14 +497,14 @@ local function RebuildQuests()
 		local title, _, _, _, isHeader = GetQuestLogTitle(i)
 		if title and not isHeader then
 			present[title] = true
-			local hasItem
+			local needText
 			for j = 1, (GetNumQuestLeaderBoards(i) or 0) do
 				local _, kind = GetQuestLogLeaderBoard(j, i)
-				if kind == "item" then
-					hasItem = true
+				if kind == "item" or kind == "monster" then
+					needText = true
 				end
 			end
-			if hasItem then
+			if needText then
 				ReadQuestSource(i, title)
 			end
 			for j = 1, (GetNumQuestLeaderBoards(i) or 0) do
@@ -510,6 +538,7 @@ local function RebuildQuests()
 		if not present[title] then
 			sourceChecked[title] = nil
 			sourceWords[title] = nil
+			objectiveTexts[title] = nil
 		end
 	end
 	questDirty = false
@@ -589,11 +618,12 @@ local function RefuteGuess(mob, obj)
 	TidyPlates:Update()
 end
 
-local function LearnQuestMob(mob, obj)
+-- named: the tooltip of the mob showed this very objective
+local function LearnQuestMob(mob, obj, named)
 	local l = Lower(mob)
 	-- a mob you have to kill gets its mark from the kill objective; never tie it to other
 	-- objectives of the quest (e.g. an item dropped by another, named mob)
-	if killNames[l] or obj.kind == "monster" then
+	if killNames[l] or (obj.kind == "monster" and not named) then
 		return
 	end
 	local learned = LearnedQuestMobs()
@@ -626,7 +656,7 @@ local function QuestFor(mob)
 			cached = false
 			for _, o in ipairs(questObjectives) do
 				local words = o.kind == "item" and not o.done and sourceWords[o.quest]
-				if words and NameInWords(mob, words) then
+				if (words and NameInWords(mob, words)) or (o.kind == "monster" and not o.done and CountedInText(l, o)) then
 					cached = o
 					break
 				end
@@ -667,7 +697,10 @@ SlashCmdList["TPTPQUEST"] = function()
 	local found
 	for _, o in ipairs(questObjectives) do
 		local words = o.kind == "item" and sourceWords[o.quest]
-		if words and NameInWords(mob, words) then
+		if o.kind == "monster" and CountedInText(l, o) then
+			print(p .. "  quest text: " .. o.quest .. " / " .. o.name .. " " .. o.cur .. "/" .. o.max .. (o.done and " (done)" or "") .. "  [" .. o.max .. " " .. mob .. "]")
+			found = true
+		elseif words and NameInWords(mob, words) then
 			local list = {}
 			for w in pairs(words) do
 				list[#list + 1] = w
@@ -737,7 +770,7 @@ local function ScanTooltip()
 	local learnFrom = next(byObjective) and byObjective or byTitle
 	for obj in pairs(learnFrom) do
 		if not obj.done then
-			LearnQuestMob(mob, obj)
+			LearnQuestMob(mob, obj, byObjective[obj])
 		end
 	end
 	-- check the guess by name (not on a corpse: its tooltip can be shorter)

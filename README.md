@@ -35,7 +35,7 @@ The role is **automatic** by default: it follows your specialization (DPS below 
 - **Who is the mob attacking**: a line like `> Gorbak [T]`, with the role of the player: `[T]` tank (green), `[D]` DPS (orange), `[H]` healer (red). Group members with this addon share their role automatically.
 - **Your DoTs / debuffs** with the time left, plus **crowd control from anyone**, marked with a glow.
 - **Threat %** above the health bar for your target, mouseover and focus.
-- **Quest mobs**: a yellow **!** with your progress (3/10). Kill objectives come from the quest log. Mobs that drop quest items come from the quest text, from the name of the item (*Wildmane Cat Pelt*: Wildmane Cat), from the mob's tooltip or from loot. A mark guessed from the item name is confirmed or removed by the mob's tooltip.
+- **Quest mobs**: a yellow **!** with your progress (3/10). Kill objectives come from the quest log; if the objective is not called after the mob (*Attitudes Adjusted: 2/8*), the mob comes from the quest text ("...of 8 Defiant Trolls") or from its tooltip. Mobs that drop quest items come from the quest text, from the name of the item (*Wildmane Cat Pelt*: Wildmane Cat), from the mob's tooltip or from loot. A mark guessed from the item name is confirmed or removed by the mob's tooltip.
 - **Castbars** on every enemy nameplate (can be limited to your target).
 - **Enemy healers**, **dispellable buff arrow**, and optional **execute line** and **cast highlight**.
 - **Class colors** for enemy players.

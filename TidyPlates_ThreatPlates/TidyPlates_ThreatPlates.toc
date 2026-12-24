@@ -4,7 +4,7 @@
 ## Author: Suicidal Katt (Kader Backport, Grimfall and Stormgarde edition by Lidless)
 ## RequiredDeps: TidyPlates, TidyPlatesWidgets
 ## SavedVariables: ThreatPlatesDB
-## Version: 5.4.8-1.6
+## Version: 5.4.8-1.7
 ## OptionalDeps: Ace3, LibSharedMedia-3.0
 ## X-Website: https://github.com/Lidless-Stormgarde/TidyPlates_ThreatPlates-5.4.8
 
