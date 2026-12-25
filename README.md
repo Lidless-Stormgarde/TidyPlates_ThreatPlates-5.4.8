@@ -48,6 +48,9 @@ The role is **automatic** by default: it follows your specialization (DPS below 
 - Optional: your HoTs and short buffs, and crowd control on group members.
 - Name only mode for players and / or NPCs.
 
+### Speech bubbles
+The bubbles of say, yell and party are drawn above the nameplates, so the text can be read in a crowd. They stay below the windows.
+
 ### Class colors
 `/tptp` → Nameplate Settings → **Class Colors** shows which color is which class, and every color can be changed.
 

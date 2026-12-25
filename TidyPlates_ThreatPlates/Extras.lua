@@ -1263,3 +1263,92 @@ driver:RegisterEvent("PLAYER_ENTERING_WORLD")
 driver:RegisterEvent("QUEST_LOG_UPDATE")
 driver:RegisterEvent("UNIT_QUEST_LOG_CHANGED")
 driver:RegisterEvent("LOOT_OPENED")
+
+-- ---------------------------------------------------------------------------
+-- Speech bubbles above the nameplates
+-- The game draws the bubbles (say, yell, party) in the lowest layer, under the
+-- nameplates. They are lifted just above the nameplates, but stay below the
+-- windows and the action bars.
+-- ---------------------------------------------------------------------------
+do
+	local BUBBLE = "chatbubble%-background"
+	local STRATA, LEVEL = "BACKGROUND", 100
+	local bubbles = {} -- the game uses the same few frames again and again
+	local pending = {} -- new frames that have no texture yet: [frame] = tries left
+	local seen = 0
+
+	local function IsBubble(f)
+		if f:GetName() then
+			return false
+		end
+		local found
+		for _, r in ipairs({ f:GetRegions() }) do
+			if r:GetObjectType() == "Texture" then
+				local t = r:GetTexture()
+				if type(t) == "string" then
+					if string.find(string.lower(t), BUBBLE) then
+						return true
+					end
+					found = true
+				end
+			end
+		end
+		if found then
+			return false
+		end
+		return nil -- nothing to see yet
+	end
+
+	local function Lift(f)
+		if f:GetFrameStrata() ~= STRATA then
+			f:SetFrameStrata(STRATA)
+		end
+		if f:GetFrameLevel() < LEVEL then
+			f:SetFrameLevel(LEVEL)
+		end
+	end
+
+	local function Check(f, tries)
+		local is = IsBubble(f)
+		if is then
+			bubbles[f] = true
+			Lift(f)
+		end
+		pending[f] = is == nil and tries > 0 and tries or nil
+	end
+
+	local watcher = CreateFrame("Frame")
+	local wait = 0
+	watcher:SetScript("OnUpdate", function(_, elapsed)
+		wait = wait - elapsed
+		if wait > 0 then
+			return
+		end
+		wait = 0.1
+
+		if next(pending) then
+			local again = pending
+			pending = {}
+			for f, tries in pairs(again) do
+				Check(f, tries - 1)
+			end
+		end
+
+		local num = WorldFrame:GetNumChildren()
+		if num ~= seen then
+			for i = seen + 1, num do
+				local f = select(i, WorldFrame:GetChildren())
+				if f then
+					Check(f, 20)
+				end
+			end
+			seen = num
+		end
+
+		for f in pairs(bubbles) do
+			if f:IsShown() then
+				Lift(f)
+			end
+		end
+	end)
+end
