@@ -1311,26 +1311,22 @@ do
 	local function Check(f, tries)
 		local is = IsBubble(f)
 		if is then
-			bubbles[f] = true
+			if not bubbles[f] then
+				bubbles[f] = true
+				f:HookScript("OnShow", Lift)
+			end
 			Lift(f)
 		end
 		pending[f] = is == nil and tries > 0 and tries or nil
 	end
 
+	-- Every frame: the game can put a bubble back while the camera moves or shakes
 	local watcher = CreateFrame("Frame")
 	local wait = 0
 	watcher:SetScript("OnUpdate", function(_, elapsed)
-		wait = wait - elapsed
-		if wait > 0 then
-			return
-		end
-		wait = 0.1
-
-		if next(pending) then
-			local again = pending
-			pending = {}
-			for f, tries in pairs(again) do
-				Check(f, tries - 1)
+		for f in pairs(bubbles) do
+			if f:IsShown() then
+				Lift(f)
 			end
 		end
 
@@ -1345,9 +1341,16 @@ do
 			seen = num
 		end
 
-		for f in pairs(bubbles) do
-			if f:IsShown() then
-				Lift(f)
+		wait = wait - elapsed
+		if wait > 0 then
+			return
+		end
+		wait = 0.05
+		if next(pending) then
+			local again = pending
+			pending = {}
+			for f, tries in pairs(again) do
+				Check(f, tries - 1)
 			end
 		end
 	end)
